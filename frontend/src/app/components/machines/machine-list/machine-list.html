@@ -1,0 +1,111 @@
+<div class="page-container">
+  <p-confirmDialog></p-confirmDialog>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="machines-title">Gépek</h1>
+    </div>
+    <p-button 
+      *ngIf="authService.isLoggedIn()" 
+      label="Új gép" 
+      icon="pi pi-plus" 
+      (onClick)="showDialog()"
+      id="btn-add-machine"
+    ></p-button>
+  </div>
+
+  <p-card>
+    <p-table [value]="machines()" [paginator]="true" [rows]="10" responsiveLayout="scroll" id="machines-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Azonosító</th>
+          <th>Márka</th>
+          <th>Megnevezés</th>
+          <th>Típus</th>
+          <th>Teljesítmény</th>
+          <th>Súly</th>
+          <th>Letét</th>
+          <th>Napi díj</th>
+          <th>Műveletek</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-machine>
+        <tr>
+          <td><span class="id-badge">#{{ machine.id }}</span></td>
+          <td class="text-white font-medium">{{ machine.brand }}</td>
+          <td>{{ machine.name }}</td>
+          <td><span class="type-badge">{{ machine.type }}</span></td>
+          <td>{{ machine.powerWatts | number:'1.0-0' }} W</td>
+          <td>{{ machine.weightKg | number:'1.0-1' }} kg</td>
+          <td>{{ machine.securityDeposit | number:'1.0-0' }} Ft</td>
+          <td class="text-white font-medium">{{ machine.dailyFee | number:'1.0-0' }} Ft</td>
+          <td>
+            <div class="action-buttons">
+              <button 
+                *ngIf="authService.isLoggedIn()" 
+                class="icon-btn" 
+                (click)="showDialog(machine)"
+                title="Szerkesztés"
+              >
+                <i class="pi pi-pencil"></i>
+              </button>
+              <button 
+                *ngIf="authService.isLoggedIn()" 
+                class="icon-btn delete" 
+                (click)="deleteMachine(machine.id)"
+                title="Törlés"
+              >
+                <i class="pi pi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9" class="empty-message">Még nincsenek gépek rögzítve.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+
+  <p-dialog [header]="isEdit ? 'Gép módosítása' : 'Új gép rögzítése'" [(visible)]="displayDialog" [modal]="true" [style]="{width: '480px'}">
+    <form #machineForm="ngForm" class="form-grid">
+      <div class="form-field">
+        <label for="brand">Márka</label>
+        <input pInputText id="brand" name="brand" [(ngModel)]="machine.brand" placeholder="pl. Bosch" required />
+      </div>
+      <div class="form-field">
+        <label for="name">Megnevezés</label>
+        <input pInputText id="name" name="name" [(ngModel)]="machine.name" placeholder="pl. Fúrógép" required />
+      </div>
+      <div class="form-field">
+        <label for="type">Típus</label>
+        <input pInputText id="type" name="type" [(ngModel)]="machine.type" placeholder="pl. GBH 2-26" required />
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="power">Teljesítmény (W)</label>
+          <p-inputNumber id="power" name="powerWatts" [(ngModel)]="machine.powerWatts" inputStyleClass="w-full" required [min]="0" [maxFractionDigits]="2"></p-inputNumber>
+        </div>
+        <div class="form-field">
+          <label for="weight">Súly (kg)</label>
+          <p-inputNumber id="weight" name="weightKg" [(ngModel)]="machine.weightKg" inputStyleClass="w-full" required [min]="0" [maxFractionDigits]="2"></p-inputNumber>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="deposit">Biztonsági letét</label>
+          <p-inputNumber id="deposit" name="securityDeposit" [(ngModel)]="machine.securityDeposit" suffix=" Ft" inputStyleClass="w-full" required [min]="0" [maxFractionDigits]="2"></p-inputNumber>
+        </div>
+        <div class="form-field">
+          <label for="fee">Napi bérleti díj</label>
+          <p-inputNumber id="fee" name="dailyFee" [(ngModel)]="machine.dailyFee" suffix=" Ft" inputStyleClass="w-full" required [min]="0" [maxFractionDigits]="2"></p-inputNumber>
+        </div>
+      </div>
+    </form>
+    <ng-template pTemplate="footer">
+      <p-button label="Mégse" icon="pi pi-times" (onClick)="displayDialog = false" severity="secondary" [text]="true"></p-button>
+      <p-button label="Mentés" icon="pi pi-check" (onClick)="saveMachine()" [disabled]="!machineForm.valid || !machine.powerWatts || !machine.weightKg || !machine.securityDeposit || !machine.dailyFee"></p-button>
+    </ng-template>
+  </p-dialog>
+</div>

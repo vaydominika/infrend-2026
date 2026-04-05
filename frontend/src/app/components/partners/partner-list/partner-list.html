@@ -1,0 +1,106 @@
+<div class="page-container">
+  <p-confirmDialog></p-confirmDialog>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="partners-title">Partnerek</h1>
+    </div>
+    <p-button 
+      *ngIf="authService.isLoggedIn()" 
+      label="Új partner" 
+      icon="pi pi-plus" 
+      (onClick)="showDialog()"
+      id="btn-add-partner"
+    ></p-button>
+  </div>
+
+  <p-card>
+    <p-table [value]="partners()" [paginator]="true" [rows]="10" responsiveLayout="scroll" id="partners-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Cégnév</th>
+          <th>Képviselő</th>
+          <th>Adószám</th>
+          <th>Cégjegyzékszám</th>
+          <th>Székhely</th>
+          <th>Egyenleg</th>
+          <th>Műveletek</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-partner>
+        <tr>
+          <td>
+            <a [routerLink]="['/partners', partner.id]" class="partner-link">
+              {{ partner.companyName }}
+            </a>
+          </td>
+          <td>{{ partner.representativeName }}</td>
+          <td><span class="mono">{{ partner.taxId }}</span></td>
+          <td><span class="mono">{{ partner.registrationNumber }}</span></td>
+          <td>{{ partner.address }}</td>
+          <td>
+            <span class="balance-badge" [class.negative]="partner.balance < 0" [class.positive]="partner.balance >= 0">
+              {{ partner.balance | number:'1.0-0' }} Ft
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button 
+                *ngIf="authService.isLoggedIn()" 
+                class="icon-btn" 
+                (click)="showDialog(partner)"
+                title="Szerkesztés"
+              >
+                <i class="pi pi-pencil"></i>
+              </button>
+              <button 
+                *ngIf="authService.isLoggedIn()" 
+                class="icon-btn delete" 
+                (click)="deletePartner(partner.id)"
+                title="Törlés"
+              >
+                <i class="pi pi-trash"></i>
+              </button>
+              <a [routerLink]="['/partners', partner.id]" class="icon-btn" title="Tranzakciók">
+                <i class="pi pi-user"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7" class="empty-message">Még nincsenek partnerek rögzítve.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+
+  <p-dialog [header]="isEdit ? 'Partner módosítása' : 'Új partner rögzítése'" [(visible)]="displayDialog" [modal]="true" [style]="{width: '480px'}">
+    <form #partnerForm="ngForm" class="form-grid">
+      <div class="form-field">
+        <label for="companyName">Cégnév</label>
+        <input pInputText id="companyName" name="companyName" [(ngModel)]="partner.companyName" placeholder="pl. Példa Kft." required />
+      </div>
+      <div class="form-field">
+        <label for="representativeName">Képviselő neve</label>
+        <input pInputText id="representativeName" name="representativeName" [(ngModel)]="partner.representativeName" placeholder="pl. Kovács János" required />
+      </div>
+      <div class="form-field">
+        <label for="taxId">Adószám</label>
+        <input pInputText id="taxId" name="taxId" [(ngModel)]="partner.taxId" placeholder="pl. 12345678-2-42" required />
+      </div>
+      <div class="form-field">
+        <label for="regNum">Cégjegyzékszám</label>
+        <input pInputText id="regNum" name="registrationNumber" [(ngModel)]="partner.registrationNumber" placeholder="pl. 01-09-123456" required />
+      </div>
+      <div class="form-field">
+        <label for="address">Székhely</label>
+        <input pInputText id="address" name="address" [(ngModel)]="partner.address" placeholder="pl. 1234 Budapest, Példa u. 1." required />
+      </div>
+    </form>
+    <ng-template pTemplate="footer">
+      <p-button label="Mégse" icon="pi pi-times" (onClick)="displayDialog = false" severity="secondary" [text]="true"></p-button>
+      <p-button label="Mentés" icon="pi pi-check" (onClick)="savePartner()" [disabled]="!partnerForm.valid"></p-button>
+    </ng-template>
+  </p-dialog>
+</div>

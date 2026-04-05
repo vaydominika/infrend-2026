@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+/* ── Global Design Tokens — Black & White Modern ── */
+
+:root {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #111111;
+  --bg-card: #161616;
+  --bg-card-hover: #1c1c1c;
+  --bg-surface: #1a1a1a;
+  --bg-dialog: #141414;
+  --border-color: #2a2a2a;
+  --border-subtle: #222222;
+  --text-primary: #f5f5f5;
+  --text-secondary: #a0a0a0;
+  --text-muted: #666666;
+  --accent: #ffffff;
+  --accent-hover: #e0e0e0;
+  --accent-muted: rgba(255, 255, 255, 0.08);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --info: #a0a0a0;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #333;
+  border-radius: 3px;
+}
+
+/* ── PrimeNG Overrides for Dark B&W Theme ── */
+
+/* Cards */
+.p-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+  color: var(--text-primary) !important;
+}
+.p-card .p-card-title {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+  font-size: 1.1rem !important;
+  letter-spacing: -0.01em !important;
+}
+.p-card .p-card-body {
+  padding: 1.25rem !important;
+}
+
+/* Tables */
+.p-datatable {
+  background: transparent !important;
+}
+.p-datatable .p-datatable-thead > tr > th {
+  background: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  border-top: none !important;
+  color: var(--text-secondary) !important;
+  font-weight: 500 !important;
+  font-size: 0.8rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  padding: 0.75rem 1rem !important;
+}
+.p-datatable .p-datatable-tbody > tr {
+  background: transparent !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  transition: background var(--transition) !important;
+}
+.p-datatable .p-datatable-tbody > tr:hover {
+  background: var(--accent-muted) !important;
+}
+.p-datatable .p-datatable-tbody > tr > td {
+  color: var(--text-primary) !important;
+  padding: 0.75rem 1rem !important;
+  border: none !important;
+  font-size: 0.9rem !important;
+}
+
+/* Paginator */
+.p-paginator {
+  background: transparent !important;
+  border: none !important;
+  color: var(--text-secondary) !important;
+}
+.p-paginator .p-paginator-page,
+.p-paginator .p-paginator-element {
+  color: var(--text-secondary) !important;
+  border: none !important;
+  min-width: 2rem !important;
+  height: 2rem !important;
+}
+.p-paginator .p-paginator-page.p-highlight {
+  background: var(--accent) !important;
+  color: #000 !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Buttons */
+.p-button {
+  border-radius: var(--radius-sm) !important;
+  font-weight: 500 !important;
+  font-size: 0.85rem !important;
+  transition: all var(--transition) !important;
+  letter-spacing: 0 !important;
+}
+.p-button:not(.p-button-text):not(.p-button-outlined) {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #000 !important;
+}
+.p-button:not(.p-button-text):not(.p-button-outlined):hover {
+  background: var(--accent-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1) !important;
+}
+.p-button.p-button-success:not(.p-button-text) {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #000 !important;
+}
+.p-button.p-button-danger:not(.p-button-text) {
+  background: var(--danger) !important;
+  border-color: var(--danger) !important;
+  color: #fff !important;
+}
+.p-button.p-button-warn:not(.p-button-text) {
+  background: var(--warning) !important;
+  border-color: var(--warning) !important;
+  color: #000 !important;
+}
+.p-button.p-button-secondary:not(.p-button-text) {
+  background: #2a2a2a !important;
+  border-color: #333 !important;
+  color: var(--text-primary) !important;
+}
+.p-button.p-button-secondary:not(.p-button-text):hover {
+  background: #333 !important;
+  border-color: #444 !important;
+}
+.p-button.p-button-text {
+  color: var(--text-secondary) !important;
+}
+.p-button.p-button-text:hover {
+  background: var(--accent-muted) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Dialogs */
+.p-dialog {
+  background: var(--bg-dialog) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5) !important;
+}
+.p-dialog .p-dialog-header {
+  background: var(--bg-dialog) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+  padding: 1.25rem 1.5rem !important;
+  border-radius: var(--radius) var(--radius) 0 0 !important;
+}
+.p-dialog .p-dialog-header .p-dialog-title {
+  font-weight: 600 !important;
+  font-size: 1rem !important;
+}
+.p-dialog .p-dialog-content {
+  background: var(--bg-dialog) !important;
+  color: var(--text-primary) !important;
+  padding: 1.5rem !important;
+}
+.p-dialog .p-dialog-footer {
+  background: var(--bg-dialog) !important;
+  border-top: 1px solid var(--border-color) !important;
+  padding: 1rem 1.5rem !important;
+  border-radius: 0 0 var(--radius) var(--radius) !important;
+}
+.p-dialog-mask {
+  background: rgba(0, 0, 0, 0.6) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+/* Inputs */
+.p-inputtext,
+input[pInputText] {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 0.6rem 0.75rem !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.9rem !important;
+  transition: border-color var(--transition) !important;
+}
+.p-inputtext:focus,
+input[pInputText]:focus {
+  border-color: #555 !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05) !important;
+  outline: none !important;
+}
+
+/* InputNumber */
+.p-inputnumber {
+  width: 100% !important;
+}
+.p-inputnumber .p-inputtext,
+.p-inputnumber input {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+  width: 100% !important;
+}
+
+/* Select / Dropdown */
+.p-select,
+.p-dropdown {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-primary) !important;
+  width: 100% !important;
+}
+.p-select-overlay,
+.p-select-panel,
+.p-dropdown-panel {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4) !important;
+}
+.p-select-list-container,
+.p-dropdown-items-wrapper {
+  background: var(--bg-card) !important;
+}
+.p-select-option,
+.p-dropdown-item {
+  color: var(--text-primary) !important;
+  padding: 0.5rem 0.75rem !important;
+  transition: background var(--transition) !important;
+}
+.p-select-option.p-select-option-selected,
+.p-dropdown-item.p-highlight {
+  background: var(--accent-muted) !important;
+  color: #fff !important;
+}
+.p-select-option:hover,
+.p-select-option.p-focus,
+.p-dropdown-item:hover,
+.p-dropdown-item.p-focus {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #fff !important;
+}
+.p-select-filter-container,
+.p-dropdown-filter-container {
+  background: var(--bg-dialog) !important;
+  padding: 0.5rem !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+.p-select-filter,
+.p-dropdown-filter {
+  background: var(--bg-surface) !important;
+}
+.p-select-option,
+.p-dropdown-item {
+  color: var(--text-primary) !important;
+}
+.p-select-option:hover,
+.p-dropdown-item:hover {
+  background: var(--accent-muted) !important;
+}
+.p-select-option.p-highlight {
+  background: var(--accent) !important;
+  color: #000 !important;
+}
+
+/* Tags */
+.p-tag {
+  border-radius: 6px !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  padding: 0.2rem 0.6rem !important;
+}
+.p-tag.p-tag-info {
+  background: #222 !important;
+  color: var(--text-secondary) !important;
+}
+.p-tag.p-tag-success {
+  background: rgba(74, 222, 128, 0.15) !important;
+  color: var(--success) !important;
+}
+.p-tag.p-tag-danger {
+  background: rgba(248, 113, 113, 0.15) !important;
+  color: var(--danger) !important;
+}
+.p-tag.p-tag-warn,
+.p-tag.p-tag-warning {
+  background: rgba(251, 191, 36, 0.15) !important;
+  color: var(--warning) !important;
+}
+
+/* Password */
+.p-password {
+  display: flex !important;
+  width: 100% !important;
+}
+.p-password input {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  width: 100% !important;
+}
+.p-password-toggle-mask-icon {
+  color: var(--text-muted) !important;
+}
+
+/* Checkbox */
+.p-checkbox .p-checkbox-box {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 4px !important;
+}
+.p-checkbox .p-checkbox-box.p-highlight {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+/* DatePicker */
+.p-datepicker-panel {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Message */
+.p-message.p-message-error {
+  background: rgba(248, 113, 113, 0.1) !important;
+  border: 1px solid rgba(248, 113, 113, 0.2) !important;
+  color: var(--danger) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Labels */
+label {
+  color: var(--text-secondary) !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+}

@@ -1,0 +1,61 @@
+<div class="app-shell">
+  <!-- Navbar -->
+  <nav class="navbar" id="main-navbar">
+    <div class="nav-left">
+      <div class="logo" routerLink="/">
+        <span class="logo-text">GÉPKÖLCSÖNZŐ</span>
+      </div>
+      
+      <div class="nav-links" *ngIf="authService.isLoggedIn()">
+        <a routerLink="/machines" routerLinkActive="active" class="nav-link" id="nav-machines">
+          <i class="pi pi-box"></i>
+          Gépek
+        </a>
+        <a routerLink="/partners" routerLinkActive="active" class="nav-link" id="nav-partners">
+          <i class="pi pi-user"></i>
+          Partnerek
+        </a>
+        <a routerLink="/rentals" routerLinkActive="active" class="nav-link" id="nav-rentals">
+          <i class="pi pi-calendar"></i>
+          Kölcsönzések
+        </a>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <ng-container *ngIf="authService.currentUser() as user; else guest">
+        <div class="user-info">
+          <div class="user-avatar">{{ user.charAt(0).toUpperCase() }}</div>
+          <span class="user-name">{{ user }}</span>
+        </div>
+        <button class="btn-ghost" (click)="logout()" id="btn-logout">
+          <i class="pi pi-sign-out"></i>
+          Kilépés
+        </button>
+      </ng-container>
+      
+      <ng-template #guest>
+        <a routerLink="/login" class="btn-ghost" id="btn-login">
+          <i class="pi pi-sign-in"></i>
+          Belépés
+        </a>
+        <a routerLink="/register" class="btn-primary-nav" id="btn-register">
+          Regisztráció
+        </a>
+      </ng-template>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" id="main-footer">
+    <div class="footer-content">
+      <span class="footer-logo">⬡</span>
+      <span>&copy; 2026 Gépkölcsönző Nyilvántartó Rendszer</span>
+    </div>
+  </footer>
+</div>

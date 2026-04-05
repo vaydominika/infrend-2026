@@ -1,0 +1,113 @@
+<div class="page-container">
+  <div class="page-header-row">
+    <button class="back-btn" routerLink="/partners">
+      <i class="pi pi-arrow-left"></i>
+      Vissza
+    </button>
+    <h1 class="page-title" *ngIf="partner()" id="partner-detail-title">{{ partner().companyName }}</h1>
+  </div>
+
+  <div class="detail-grid" *ngIf="partner()">
+    <!-- Partner Info Card -->
+    <div class="info-card">
+      <div class="card-header">
+        <span class="card-label">Partner adatai</span>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Képviselő</span>
+          <span class="info-value">{{ partner().representativeName }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Adószám</span>
+          <span class="info-value mono">{{ partner().taxId }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Cégjegyzékszám</span>
+          <span class="info-value mono">{{ partner().registrationNumber }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Székhely</span>
+          <span class="info-value">{{ partner().address }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Balance Card -->
+    <div class="balance-card">
+      <div class="card-header">
+        <span class="card-label">Pénzügyi állapot</span>
+      </div>
+      <div class="balance-display">
+        <span class="balance-label">Aktuális egyenleg</span>
+        <span class="balance-amount" [class.negative]="partner().balance < 0" [class.positive]="partner().balance >= 0">
+          {{ partner().balance | number:'1.0-0' }} Ft
+        </span>
+        <p-button 
+          *ngIf="authService.isLoggedIn()" 
+          label="Befizetés rögzítése" 
+          icon="pi pi-plus" 
+          (onClick)="showDepositDialog()"
+          class="w-full"
+          id="btn-add-deposit"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transactions -->
+  <div class="transactions-section">
+    <div class="section-header">
+      <span class="card-label">Tranzakciók</span>
+    </div>
+
+    <p-card>
+      <p-table [value]="transactions()" [paginator]="true" [rows]="10" responsiveLayout="scroll" id="transactions-table">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Dátum</th>
+            <th>Típus</th>
+            <th>Megjegyzés</th>
+            <th class="text-right">Összeg</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-tx>
+          <tr>
+            <td><span class="mono">{{ tx.date | date:'yyyy.MM.dd HH:mm' }}</span></td>
+            <td>
+              <p-tag [severity]="getTransactionTypeSeverity(tx.type)" [value]="getTransactionTypeLabel(tx.type)"></p-tag>
+            </td>
+            <td>{{ translateDescription(tx.description) }}</td>
+            <td class="text-right">
+              <span class="amount" [class.negative]="tx.amount < 0" [class.positive]="tx.amount > 0">
+                {{ tx.amount | number:'1.0-0' }} Ft
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="4" class="empty-message">Nincsenek tranzakciók a megadott időszakban.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+
+  <p-dialog header="Befizetés rögzítése" [(visible)]="displayDepositDialog" [modal]="true" [style]="{width: '400px'}">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="amount">Összeg (Ft)</label>
+        <p-inputNumber id="amount" [(ngModel)]="depositAmount" inputStyleClass="w-full" [autofocus]="true" suffix=" Ft"></p-inputNumber>
+      </div>
+      <div class="form-field">
+        <label for="description">Megjegyzés</label>
+        <input pInputText id="description" [(ngModel)]="depositDescription" placeholder="pl. Átutalás" />
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button label="Mégse" icon="pi pi-times" (onClick)="displayDepositDialog = false" severity="secondary" [text]="true"></p-button>
+      <p-button label="Rögzítés" icon="pi pi-check" (onClick)="saveDeposit()"></p-button>
+    </ng-template>
+  </p-dialog>
+</div>

@@ -1,0 +1,248 @@
+<div class="page-container">
+  <p-confirmDialog></p-confirmDialog>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="rentals-title">Kölcsönzések</h1>
+    </div>
+    <p-button 
+      *ngIf="authService.isLoggedIn()" 
+      label="Új kölcsönzés" 
+      icon="pi pi-plus" 
+      (onClick)="showStartDialog()"
+      id="btn-add-rental"
+    ></p-button>
+  </div>
+
+  <p-card>
+    <p-table [value]="rentals()" [paginator]="true" [rows]="10" responsiveLayout="scroll" id="rentals-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Partner</th>
+          <th>Gép</th>
+          <th>Kezdet</th>
+          <th>Vége</th>
+          <th>Státusz</th>
+          <th class="text-center">Épség</th>
+          <th>Művelet</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rental>
+        <tr>
+          <td class="text-white font-medium">{{ rental.partner.companyName }}</td>
+          <td>
+            <span class="machine-name">{{ rental.machine.name }}</span>
+            <span class="machine-id">#{{ rental.machine.id }}</span>
+          </td>
+          <td><span class="mono">{{ rental.startDate | date:'yyyy.MM.dd HH:mm' }}</span></td>
+          <td><span class="mono">{{ rental.endDate ? (rental.endDate | date:'yyyy.MM.dd HH:mm') : '—' }}</span></td>
+          <td>
+            <span class="status-badge" [class.active]="rental.status === 'ACTIVE'" [class.closed]="rental.status === 'CLOSED'">
+              {{ rental.status === 'ACTIVE' ? 'Aktív' : 'Lezárt' }}
+            </span>
+          </td>
+          <td class="text-center">
+            <span *ngIf="rental.status === 'CLOSED'" class="intact-icon" [class.yes]="rental.isIntact" [class.no]="!rental.isIntact">
+              <i [class]="rental.isIntact ? 'pi pi-check' : 'pi pi-times'"></i>
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button 
+                *ngIf="authService.isLoggedIn()" 
+                class="icon-btn" 
+                (click)="showEditDialog(rental)"
+                title="Szerkesztés"
+              >
+                <i class="pi pi-pencil"></i>
+              </button>
+              <button 
+                *ngIf="authService.isLoggedIn()" 
+                class="icon-btn delete" 
+                (click)="deleteRental(rental.id)"
+                title="Törlés"
+              >
+                <i class="pi pi-trash"></i>
+              </button>
+              <button 
+                *ngIf="authService.isLoggedIn() && rental.status === 'ACTIVE'" 
+                class="close-btn"
+                (click)="showCloseDialog(rental)"
+              >
+                <i class="pi pi-check"></i>
+                Lezárás
+              </button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7" class="empty-message">Még nincsenek kölcsönzések.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+
+  <!-- Edit Rental Dialog -->
+  <p-dialog header="Kölcsönzés módosítása" [(visible)]="displayEditDialog" [modal]="true" [style]="{width: '480px'}">
+    <div class="form-grid" *ngIf="editingRental">
+      <div class="form-field">
+        <label for="editPartner">Partner</label>
+        <p-select 
+          [options]="partners()" 
+          [(ngModel)]="selectedPartner" 
+          optionLabel="companyName" 
+          dataKey="id"
+          placeholder="Válasszon partnert..."
+          styleClass="w-full"
+          appendTo="body"
+          [style]="{'--p-select-overlay-background': 'var(--bg-card)', '--p-select-overlay-color': 'var(--text-primary)'}"
+        >
+        </p-select>
+      </div>
+
+      <div class="form-field">
+        <label for="editMachine">Gép</label>
+        <p-select 
+          [options]="machines()" 
+          [(ngModel)]="selectedMachine" 
+          optionLabel="name" 
+          dataKey="id"
+          placeholder="Válasszon gépet..."
+          styleClass="w-full"
+          appendTo="body"
+          [style]="{'--p-select-overlay-background': 'var(--bg-card)', '--p-select-overlay-color': 'var(--text-primary)'}"
+        >
+        </p-select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="editStartDate">Kölcsönzés kezdete</label>
+          <p-datepicker id="editStartDate" [(ngModel)]="selectedStartDate" [showTime]="true" hourFormat="24" placeholder="Kezdet" appendTo="body" styleClass="w-full"></p-datepicker>
+        </div>
+        <div class="form-field">
+          <label for="editEndDate">Kölcsönzés vége</label>
+          <p-datepicker id="editEndDate" [(ngModel)]="selectedEndDate" [showTime]="true" hourFormat="24" placeholder="Opcionális vég" appendTo="body" styleClass="w-full"></p-datepicker>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>Státusz</label>
+        <div class="flex gap-4">
+          <div class="flex items-center gap-2">
+            <p-radioButton name="status" [value]="'ACTIVE'" [(ngModel)]="editingRental.status" inputId="activeStatus"></p-radioButton>
+            <label for="activeStatus">Aktív</label>
+          </div>
+          <div class="flex items-center gap-2">
+            <p-radioButton name="status" [value]="'CLOSED'" [(ngModel)]="editingRental.status" inputId="closedStatus"></p-radioButton>
+            <label for="closedStatus">Lezárt</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkbox-row" *ngIf="editingRental.status === 'CLOSED'">
+        <p-checkbox [(ngModel)]="editingRental.isIntact" [binary]="true" inputId="editIsIntact"></p-checkbox>
+        <label for="editIsIntact" class="checkbox-label">A gép épségben érkezett vissza</label>
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button label="Mégse" icon="pi pi-times" (onClick)="displayEditDialog = false" severity="secondary" [text]="true"></p-button>
+      <p-button label="Mentés" icon="pi pi-check" (onClick)="saveRental()" [disabled]="!selectedPartner || !selectedMachine"></p-button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Start Rental Dialog -->
+  <p-dialog header="Új kölcsönzés rögzítése" [(visible)]="displayStartDialog" [modal]="true" [style]="{width: '480px'}">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="partner">Partner</label>
+        <p-select 
+          [options]="partners()" 
+          [(ngModel)]="selectedPartner" 
+          optionLabel="companyName" 
+          dataKey="id"
+          placeholder="Válasszon partnert..."
+          styleClass="w-full"
+          (onChange)="onPartnerChange($event)"
+          appendTo="body"
+          [style]="{'--p-select-overlay-background': 'var(--bg-card)', '--p-select-overlay-color': 'var(--text-primary)'}"
+        >
+          <ng-template pTemplate="item" let-p>
+            <div class="select-item">
+              <span>{{ p.companyName }}</span>
+              <span class="select-balance" [class.negative]="p.balance < 0">{{ p.balance | number:'1.0-0' }} Ft</span>
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+
+      <div class="form-field">
+        <label for="machine">Gép</label>
+        <p-select 
+          [options]="machines()" 
+          [(ngModel)]="selectedMachine" 
+          optionLabel="name" 
+          dataKey="id"
+          placeholder="Válasszon gépet..."
+          styleClass="w-full"
+          appendTo="body"
+          [style]="{'--p-select-overlay-background': 'var(--bg-card)', '--p-select-overlay-color': 'var(--text-primary)'}"
+        >
+          <ng-template pTemplate="item" let-m>
+            <div class="select-item-col">
+              <span class="font-medium">{{ m.name }}</span>
+              <span class="select-sub">{{ m.brand }} · #{{ m.id }}</span>
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="startDate">Kölcsönzés kezdete</label>
+          <p-datepicker id="startDate" [(ngModel)]="selectedStartDate" [showTime]="true" hourFormat="24" placeholder="Kezdet" appendTo="body" styleClass="w-full"></p-datepicker>
+        </div>
+        <div class="form-field">
+          <label for="endDate">Kölcsönzés vége</label>
+          <p-datepicker id="endDate" [(ngModel)]="selectedEndDate" [showTime]="true" hourFormat="24" placeholder="Opcionális vég" appendTo="body" styleClass="w-full"></p-datepicker>
+        </div>
+      </div>
+
+      <p-message *ngIf="errorMessage" severity="error" [text]="errorMessage" class="w-full"></p-message>
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button label="Mégse" icon="pi pi-times" (onClick)="displayStartDialog = false" severity="secondary" [text]="true"></p-button>
+      <p-button 
+        label="Bérlés indítása" 
+        icon="pi pi-play" 
+        (onClick)="startRental()" 
+        [disabled]="!selectedPartner || !selectedMachine || errorMessage !== ''"
+      ></p-button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Close Rental Dialog -->
+  <p-dialog header="Kölcsönzés lezárása" [(visible)]="displayCloseDialog" [modal]="true" [style]="{width: '420px'}">
+    <div class="close-dialog-content" *ngIf="closingRental">
+      <p class="close-prompt">Biztosan lezárja a kölcsönzést?</p>
+      <div class="checkbox-row">
+        <p-checkbox [(ngModel)]="isIntact" [binary]="true" inputId="isIntact"></p-checkbox>
+        <label for="isIntact" class="checkbox-label">A gép épségben érkezett vissza</label>
+      </div>
+      <div class="checkbox-row" *ngIf="closingRental.endDate">
+        <p-checkbox [(ngModel)]="usePlannedEndDate" [binary]="true" inputId="usePlannedEndDate"></p-checkbox>
+        <label for="usePlannedEndDate" class="checkbox-label">
+          Lezárás tervezett dátummal: <span class="mono">{{ closingRental.endDate | date:'yyyy.MM.dd HH:mm' }}</span>
+        </label>
+      </div>
+      <p class="close-hint">
+        Amennyiben épségben érkezett vissza, a biztonsági letétet jóváírjuk a partner számláján.
+      </p>
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button label="Mégse" icon="pi pi-times" (onClick)="displayCloseDialog = false" severity="secondary" [text]="true"></p-button>
+      <p-button label="Lezárás és Elszámolás" icon="pi pi-check" (onClick)="closeRental()"></p-button>
+    </ng-template>
+  </p-dialog>
+</div>
