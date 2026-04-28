@@ -156,21 +156,4 @@
   padding: 2rem 2rem;
 }
 
-/* ── Footer ── */
-.footer {
-  border-top: 1px solid var(--border-subtle);
-  padding: 1.5rem 2rem;
-  margin-top: auto;
-}
-.footer-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-.footer-logo {
-  font-size: 1rem;
-  opacity: 0.5;
-}
+

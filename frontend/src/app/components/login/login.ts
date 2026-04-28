@@ -37,7 +37,7 @@ export class LoginComponent {
   onSubmit() {
     this.authService.login({ username: this.username, password: this.password }).subscribe({
       next: () => this.router.navigate(['/']),
-      error: () => this.error = 'Invalid username or password'
+      error: () => this.error = 'Hibás felhasználónév vagy jelszó'
     });
   }
 }
