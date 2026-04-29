@@ -10,8 +10,6 @@ export const authGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  // Allow read-only access (custom logic if needed)
-  // For now, let's just use it to protect specific form routes if we had any
   router.navigate(['/login']);
   return false;
 };

@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Partner } from './partner';
+
 
 @Injectable({
   providedIn: 'root'
@@ -10,24 +12,24 @@ export class PartnerService {
 
   constructor(private http: HttpClient) {}
 
-  getPartners(): Observable<any[]> {
-    return this.http.get<any[]>(this.apiUrl);
+  getPartners(): Observable<Partner[]> {
+    return this.http.get<Partner[]>(this.apiUrl);
   }
 
-  getPartner(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/${id}`);
+  getPartner(id: number): Observable<Partner> {
+    return this.http.get<Partner>(`${this.apiUrl}/${id}`);
   }
 
-  createPartner(partner: any): Observable<any> {
-    return this.http.post<any>(this.apiUrl, partner);
+  createPartner(partner: Partner): Observable<Partner> {
+    return this.http.post<Partner>(this.apiUrl, partner);
   }
 
-  updatePartner(id: number, partner: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${id}`, partner);
+  updatePartner(id: number, partner: Partner): Observable<Partner> {
+    return this.http.put<Partner>(`${this.apiUrl}/${id}`, partner);
   }
 
-  deletePartner(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+  deletePartner(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
   addDeposit(id: number, deposit: { amount: number, description: string }): Observable<any> {

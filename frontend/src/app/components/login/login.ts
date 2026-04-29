@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -30,14 +30,15 @@ import { MessageModule } from 'primeng/message';
 export class LoginComponent {
   username = '';
   password = '';
-  error = '';
+  error = signal<string>('');
 
   constructor(private authService: AuthService, private router: Router) {}
 
   onSubmit() {
+    this.error.set('');
     this.authService.login({ username: this.username, password: this.password }).subscribe({
       next: () => this.router.navigate(['/']),
-      error: () => this.error = 'Hibás felhasználónév vagy jelszó'
+      error: () => this.error.set('Hibás felhasználónév vagy jelszó')
     });
   }
 }

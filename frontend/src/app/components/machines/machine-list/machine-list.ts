@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MachineService } from '../../../services/machine.service';
 import { AuthService } from '../../../services/auth.service';
+import { Machine } from '../../../services/machine';
+
 
 // PrimeNG
 import { TableModule } from 'primeng/table';
@@ -34,10 +36,10 @@ import { ConfirmationService } from 'primeng/api';
   styleUrl: './machine-list.css'
 })
 export class MachineList implements OnInit {
-  machines = signal<any[]>([]);
+  machines = signal<Machine[]>([]);
   displayDialog = false;
   
-  machine: any = {
+  machine: Partial<Machine> = {
     brand: '',
     name: '',
     type: '',
@@ -64,7 +66,7 @@ export class MachineList implements OnInit {
     });
   }
 
-  showDialog(editMachine?: any) {
+  showDialog(editMachine?: Machine) {
     if (editMachine) {
       this.machine = { ...editMachine };
       this.isEdit = true;
@@ -76,12 +78,12 @@ export class MachineList implements OnInit {
   }
 
   saveMachine() {
-    if (this.isEdit) {
-      this.machineService.updateMachine(this.machine.id, this.machine).subscribe(() => {
+    if (this.isEdit && this.machine.id) {
+      this.machineService.updateMachine(this.machine.id, this.machine as Machine).subscribe(() => {
         this.finishSave();
       });
     } else {
-      this.machineService.createMachine(this.machine).subscribe(() => {
+      this.machineService.createMachine(this.machine as Machine).subscribe(() => {
         this.finishSave();
       });
     }

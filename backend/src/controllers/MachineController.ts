@@ -13,11 +13,11 @@ export class MachineController {
 
     static async getById(req: Request, res: Response) {
         const machineRepository = AppDataSource.getRepository(Machine);
-        const machine = await machineRepository.findOne({ 
-            where: { 
+        const machine = await machineRepository.findOne({
+            where: {
                 id: req.params.id as string,
                 user: { id: (req as any).user.userId }
-            } 
+            }
         });
         if (!machine) {
             return res.status(404).json({ message: "A gép nem található" });
@@ -28,7 +28,6 @@ export class MachineController {
     static async create(req: Request, res: Response) {
         const machineRepository = AppDataSource.getRepository(Machine);
 
-        // Auto-generate 6-digit ID
         const lastMachine = await machineRepository.createQueryBuilder("machine")
             .orderBy("machine.id", "DESC")
             .getOne();
@@ -52,11 +51,11 @@ export class MachineController {
     static async update(req: Request, res: Response) {
         const machineRepository = AppDataSource.getRepository(Machine);
         const id = req.params.id as string;
-        const machine = await machineRepository.findOne({ 
-            where: { 
+        const machine = await machineRepository.findOne({
+            where: {
                 id,
                 user: { id: (req as any).user.userId }
-            } 
+            }
         });
 
         if (!machine) {
@@ -71,11 +70,11 @@ export class MachineController {
     static async delete(req: Request, res: Response) {
         const machineRepository = AppDataSource.getRepository(Machine);
         const id = req.params.id as string;
-        const machine = await machineRepository.findOne({ 
-            where: { 
+        const machine = await machineRepository.findOne({
+            where: {
                 id,
                 user: { id: (req as any).user.userId }
-            } 
+            }
         });
 
         if (!machine) {

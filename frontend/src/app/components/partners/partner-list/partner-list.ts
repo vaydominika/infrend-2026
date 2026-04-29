@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PartnerService } from '../../../services/partner.service';
 import { AuthService } from '../../../services/auth.service';
+import { Partner } from '../../../services/partner';
+
 
 // PrimeNG
 import { TableModule } from 'primeng/table';
@@ -34,11 +36,11 @@ import { ConfirmationService } from 'primeng/api';
   styleUrl: './partner-list.css'
 })
 export class PartnerList implements OnInit {
-  partners = signal<any[]>([]);
+  partners = signal<Partner[]>([]);
   displayDialog = false;
   isEdit = false;
   
-  partner: any = {
+  partner: Partial<Partner> = {
     companyName: '',
     representativeName: '',
     taxId: '',
@@ -62,7 +64,7 @@ export class PartnerList implements OnInit {
     });
   }
 
-  showDialog(editPartner?: any) {
+  showDialog(editPartner?: Partner) {
     if (editPartner) {
       this.partner = { ...editPartner };
       this.isEdit = true;
@@ -74,12 +76,12 @@ export class PartnerList implements OnInit {
   }
 
   savePartner() {
-    if (this.isEdit) {
-      this.partnerService.updatePartner(this.partner.id, this.partner).subscribe(() => {
+    if (this.isEdit && this.partner.id) {
+      this.partnerService.updatePartner(this.partner.id, this.partner as Partner).subscribe(() => {
         this.finishSave();
       });
     } else {
-      this.partnerService.createPartner(this.partner).subscribe(() => {
+      this.partnerService.createPartner(this.partner as Partner).subscribe(() => {
         this.finishSave();
       });
     }

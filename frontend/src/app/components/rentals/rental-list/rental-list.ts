@@ -5,6 +5,10 @@ import { RentalService } from '../../../services/rental.service';
 import { PartnerService } from '../../../services/partner.service';
 import { MachineService } from '../../../services/machine.service';
 import { AuthService } from '../../../services/auth.service';
+import { Rental, RentalStatus } from '../../../services/rental';
+import { Partner } from '../../../services/partner';
+import { Machine } from '../../../services/machine';
+
 
 // PrimeNG
 import { TableModule } from 'primeng/table';
@@ -42,26 +46,26 @@ import { ConfirmationService } from 'primeng/api';
   styleUrl: './rental-list.css'
 })
 export class RentalList implements OnInit {
-  rentals = signal<any[]>([]);
-  partners = signal<any[]>([]);
-  machines = signal<any[]>([]);
+  rentals = signal<Rental[]>([]);
+  partners = signal<Partner[]>([]);
+  machines = signal<Machine[]>([]);
   
   displayStartDialog = false;
   displayCloseDialog = false;
   
-  selectedPartner: any = null;
-  selectedMachine: any = null;
+  selectedPartner: Partner | null = null;
+  selectedMachine: Machine | null = null;
   selectedStartDate: Date | null = null;
   selectedEndDate: Date | null = null;
   
-  closingRental: any = null;
+  closingRental: Rental | null = null;
   isIntact = true;
   
   errorMessage = '';
   usePlannedEndDate = false;
   
   displayEditDialog = false;
-  editingRental: any = null;
+  editingRental: Rental | null = null;
 
   constructor(
     private rentalService: RentalService,
@@ -99,10 +103,11 @@ export class RentalList implements OnInit {
   }
 
   startRental() {
-    if (this.selectedPartner.balance < -50000) return;
+    if (!this.selectedPartner || this.selectedPartner.balance < -50000) return;
+    if (!this.selectedMachine) return;
 
     this.rentalService.startRental({
-      partnerId: this.selectedPartner.id,
+      partnerId: this.selectedPartner.id!,
       machineId: this.selectedMachine.id,
       startDate: this.selectedStartDate || undefined,
       endDate: this.selectedEndDate || undefined
@@ -123,6 +128,7 @@ export class RentalList implements OnInit {
   }
 
   closeRental() {
+    if (!this.closingRental || !this.closingRental.id) return;
     this.rentalService.closeRental(this.closingRental.id, this.isIntact, this.usePlannedEndDate).subscribe(() => {
       this.displayCloseDialog = false;
       this.loadData();
@@ -131,21 +137,23 @@ export class RentalList implements OnInit {
 
   showEditDialog(rental: any) {
     this.editingRental = { ...rental };
-    this.selectedPartner = this.partners().find(p => p.id === rental.partner.id);
-    this.selectedMachine = this.machines().find(m => m.id === rental.machine.id);
+    this.selectedPartner = this.partners().find(p => p.id === rental.partner.id) || null;
+    this.selectedMachine = this.machines().find(m => m.id === rental.machine.id) || null;
     this.selectedStartDate = new Date(rental.startDate);
     this.selectedEndDate = rental.endDate ? new Date(rental.endDate) : null;
     this.displayEditDialog = true;
   }
 
   saveRental() {
-    const updateData = {
-      partner: { id: this.selectedPartner.id },
-      machine: { id: this.selectedMachine.id },
+    if (!this.editingRental || !this.editingRental.id || !this.selectedPartner || !this.selectedMachine) return;
+
+    const updateData: Partial<Rental> = {
+      partner: this.selectedPartner,
+      machine: this.selectedMachine,
       status: this.editingRental.status,
       isIntact: this.editingRental.isIntact,
-      startDate: this.selectedStartDate,
-      endDate: this.selectedEndDate
+      startDate: this.selectedStartDate || undefined,
+      endDate: this.selectedEndDate || undefined
     };
 
     this.rentalService.updateRental(this.editingRental.id, updateData).subscribe(() => {

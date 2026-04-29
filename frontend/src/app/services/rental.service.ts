@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Rental } from './rental';
+
 
 @Injectable({
   providedIn: 'root'
@@ -10,23 +12,23 @@ export class RentalService {
 
   constructor(private http: HttpClient) {}
 
-  getRentals(): Observable<any[]> {
-    return this.http.get<any[]>(this.apiUrl);
+  getRentals(): Observable<Rental[]> {
+    return this.http.get<Rental[]>(this.apiUrl);
   }
 
-  startRental(rental: { partnerId: number, machineId: string, startDate?: Date, endDate?: Date }): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/start`, rental);
+  startRental(rental: { partnerId: number, machineId: string, startDate?: Date, endDate?: Date }): Observable<Rental> {
+    return this.http.post<Rental>(`${this.apiUrl}/start`, rental);
   }
 
-  closeRental(id: number, isIntact: boolean, usePlannedEndDate: boolean = false): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${id}/close`, { isIntact, usePlannedEndDate });
+  closeRental(id: number, isIntact: boolean, usePlannedEndDate: boolean = false): Observable<Rental> {
+    return this.http.put<Rental>(`${this.apiUrl}/${id}/close`, { isIntact, usePlannedEndDate });
   }
 
-  updateRental(id: number, rental: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${id}`, rental);
+  updateRental(id: number, rental: Partial<Rental>): Observable<Rental> {
+    return this.http.put<Rental>(`${this.apiUrl}/${id}`, rental);
   }
 
-  deleteRental(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+  deleteRental(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }
